@@ -1,0 +1,7 @@
+# 範例一：自己從頭寫轉接程式。模型是共用 base（WB2）的複製。
+robot: kid
+adapter: ./adapter.py             # 用這個資料夾裡的 adapter.py
+model: model.npz
+command_slew: [0.4, 0.2, 1.2]     # vx, vy, wz 每秒最多變多少
+params:                           # 這裡寫什麼，adapter.py 的 params 就收到什麼
+  stance_file: ref_gait.npz

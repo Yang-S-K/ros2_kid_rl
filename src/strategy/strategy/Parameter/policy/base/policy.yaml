@@ -1,0 +1,15 @@
+# s2WSF_11500（kid_v3_s2WSF_11500 ＋ kid_v3_ref_gait_ws，2026-12-27 走路訓練那邊選的）。兩個 npz 要成對換，說明在 kid_rl/docs/FOR_RL_CONTROL_1227.md
+robot: kid
+adapter: deploy_v3
+model: model.npz
+joints: legs
+command_slew: [0.4, 0.2, 1.2]     # vx, vy, wz 每秒最多變多少
+params:
+  ref_gait: ref_gait.npz
+  heading_k: 1.0                  # A1 保持航向
+  hold_restart: true              #    每次開始走時參考航向重設
+  hold_err_max_deg: 12            #    航向誤差上限
+  stop_settle_s: 0.6              # A2 停步先原地踏
+  push_switch: true               # A3 站著被推自動踏步
+  push_early: true                # A4 慢慢推也踏
+  quiet_stand: true               # A5 安靜站立

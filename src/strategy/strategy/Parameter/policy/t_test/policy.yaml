@@ -1,0 +1,12 @@
+# 測試「換 policy」用的假特化 policy：T（kid_v3_s1TR2_13491 ＋ kid_v3_ref_gait_t），週期 0.7 s、站姿較低、沒開 A3～A5。
+robot: kid
+adapter: deploy_v3
+model: model.npz
+joints: legs
+command_slew: [0.4, 0.2, 1.2]
+params:
+  ref_gait: ref_gait.npz
+  heading_k: 1.0
+  hold_restart: true
+  hold_err_max_deg: 12
+  stop_settle_s: 0.6

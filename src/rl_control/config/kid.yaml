@@ -1,0 +1,14 @@
+# 小人型設定。state_machine 的欄位說明在 rl_control/state_machine.py 的 Config。
+robot: kid
+waist_pd: [380, 500]     # 9 號的位置增益 P、D，一直固定用這個，止住站著時的左右晃（12-28 REAL_TEST_35 5b，使用者定）。馬達斷電會忘記，程式自己重寫。出廠是 [800, 0]
+state_machine:
+  enter_ramp_s: 3.0
+  exit_ramp_s: 3.0
+  settle_s: 1.0
+  zero_at_s: 0.5
+  stand_tol_deg: 5.0
+  max_ref_dev_deg: 8.0
+  max_tilt_deg: 30.0
+  stale_s: 0.2
+  frozen_cycles: 10
+  stop_timeout_s: 12.0

@@ -1,0 +1,16 @@
+# 測試「不走路的動作，做完手停在原地」用的，不是比賽用。腿用 base 站著，不會走；手由 adapter.py 往前抬，抬完停住。
+robot: kid
+adapter: ./adapter.py
+model: ../base/model.npz
+joints: body                      # 手＋腰＋腿（ID 1～21）；頭還是策略控制
+exit_hold: arms                   # 關的時候手停在原地（例如手上拿著東西），腰和腿回 stand
+command_slew: [0.4, 0.2, 1.2]
+params:                           # 跟 base/policy.yaml 一樣
+  ref_gait: ../base/ref_gait.npz
+  heading_k: 1.0
+  hold_restart: true
+  hold_err_max_deg: 12
+  stop_settle_s: 0.6
+  push_switch: true
+  push_early: true
+  quiet_stand: true

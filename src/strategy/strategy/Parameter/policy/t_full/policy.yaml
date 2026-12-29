@@ -1,0 +1,16 @@
+# 測試「全身都歸 policy」用的，不是比賽用。腿就是 base，手由 adapter.py 慢慢擺，腰不動。base 換模型，這個會跟著換。
+robot: kid
+adapter: ./adapter.py
+model: ../base/model.npz
+joints: body                      # 手＋腰＋腿（ID 1～21）；頭還是策略控制
+command_slew: [0.4, 0.2, 1.2]
+range_deg: {arms: 60}             # 手離站姿最多幾度
+params:                           # 跟 base/policy.yaml 一樣
+  ref_gait: ../base/ref_gait.npz
+  heading_k: 1.0
+  hold_restart: true
+  hold_err_max_deg: 12
+  stop_settle_s: 0.6
+  push_switch: true
+  push_early: true
+  quiet_stand: true

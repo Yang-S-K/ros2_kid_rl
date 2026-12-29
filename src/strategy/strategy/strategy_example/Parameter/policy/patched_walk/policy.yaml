@@ -1,0 +1,15 @@
+# 範例二：用內建的 deploy_v3，只加一點自己的東西。模型是共用 base（WB2）的複製。
+robot: kid
+adapter: ./adapter.py
+model: model.npz
+command_slew: [0.4, 0.2, 1.2]
+params:                           # my_ 開頭是這支自己的，其他交給 deploy_v3
+  my_lean_deg: 1.0                # 走路時身體多往前傾幾度
+  ref_gait: ref_gait.npz
+  heading_k: 1.0
+  hold_restart: true
+  hold_err_max_deg: 12
+  stop_settle_s: 0.6
+  push_switch: true
+  push_early: true
+  quiet_stand: true

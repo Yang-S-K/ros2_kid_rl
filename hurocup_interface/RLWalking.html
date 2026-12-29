@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<!-- RL policy 走路。只用 /policy/cmd、/policy/state、/policy/list（policy_node）和 /battery_voltage。
+     跟策略 API 用同一組指令，最後一個指令有效：測試時網頁和策略不要同時控制走路。 -->
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<link rel="SHORTCUT ICON" href="./picture/icon.png">
+	<link rel="stylesheet" type="text/css" href="./css/style.css">
+	<title>RL Walking</title>
+	<style>
+		/* 版面照 WalkingInterface.html：置中標題、#333 黑框區塊、85x40 按鈕 */
+		body { width: auto; min-width: 0; min-height: 1000px; color: white; }
+		#top { padding: 12px 20px 0; min-height: 110px; }
+		#connected { color: #00D600; font-size: 20px; margin: 0 0 10px; visibility: hidden; }
+		.strategy-box { display: inline-block; background-color: #222; border: 1px solid #444; border-radius: 5px; padding: 8px 20px; margin-right: 8px; box-shadow: inset 0 0 10px #000; text-align: center; min-width: 120px; }
+		.strategy-label { color: #888; font-size: 12px; text-transform: uppercase; display: block; margin-bottom: 3px; }
+		.strategy-value { color: #00D600; font-family: Consolas, Monaco, monospace; font-size: 22px; font-weight: bold; text-shadow: 0 0 8px rgba(0, 214, 0, 0.5); }
+		#head { text-align: center; margin-bottom: 20px; }
+		#head h1 { margin: 10px 0 20px; }
+		#head select, #head button { height: 25px; margin: 0 2px; }
+		#control { display: flex; flex-wrap: wrap; justify-content: center; }
+		section { background-color: #333; border: 2px black solid; padding: 10px; margin: 5px; min-height: 375px; text-align: center; }
+		section > b { font-size: 23px; display: block; margin-bottom: 14px; }
+		#status { width: 300px; }
+		#walking { width: 400px; }
+		#policy { width: 300px; }
+		section table { margin: 0 auto; border-spacing: 4px; }
+		#status table { width: 100%; }
+		#status td { text-align: left; vertical-align: top; padding: 3px 0; }
+		#status td:first-child { color: #888; width: 70px; }
+		th { color: #888; font-size: 14px; font-weight: normal; }
+		#walking td { text-align: left; }
+		#walking input { width: 110px; }
+		.now { font-family: Consolas, Monaco, monospace; width: 60px; text-align: right !important; color: #00D600; }
+		#state { font-size: 21px; font-weight: bold; color: #00D600; }
+		#hint { min-height: 22px; margin: 4px 0; color: #ccc; }
+		#fail { min-height: 44px; margin-bottom: 6px; color: #ff8a80; }
+		section button { width: 112px; padding: 0; white-space: nowrap; vertical-align: top; height: 40px; margin: 2px; }
+		section button.half { width: 172px; }
+		.btn-on, .btn-off { color: white; font-weight: bold; border: 2px solid transparent; border-radius: 3px; cursor: pointer; }
+		.btn-on { background-color: #00A000; }
+		.btn-off { background-color: #D60000; }
+		.btn-on:disabled, .btn-off:disabled { opacity: 0.35; cursor: default; }
+		#name { width: 200px; height: 30px; margin-bottom: 12px; }
+		@media (max-width: 900px) {   /* 手機：停止永遠看得到 */
+			ul:not(.dropdown-menu) { height: auto; }
+			.navbarright { padding: 10px; font-size: 17px; }
+			.dropdown-menu { top: 100%; }
+			section { min-height: 0; width: 100% !important; max-width: 400px; }
+			body { padding-bottom: 80px; }
+			#halt { position: fixed; left: 0; bottom: 0; width: 100%; height: 64px; margin: 0; font-size: 22px; z-index: 5; }
+		}
+	</style>
+	<script src="./js/config.js"></script>
+	<script src="./js/roslib/eventemitter2.min.js"></script>
+	<script src="./js/roslib/roslib.min.js"></script>
+</head>
+
+<body>
+	<!-- NAV BAR -->
+	<ul>
+		<li class="logo" style="width: 226px;">
+			<a target="_blank" href="index.html" class="logo"><img id="logoimg" src="./resources/TKU_ICLab/iclablogo-02.png"></a>
+		</li>
+		<li><a target="_blank" class="navbarright" style="text-decoration:underline;" href="RLWalking.html">RL</a></li>
+		<li><a target="_blank" class="navbarright" href="WalkingInterface.html">Walking</a></li>
+		<li><a target="_blank" class="navbarright" href="MotionControlInterface.html">Motion</a></li>
+		<li><a target="_blank" class="navbarright" href="ImageProcessInterface.html">ImageProcess</a></li>
+		<li class="dropdown">
+			<a class="navbarright" href="#">Tools ▾</a>
+            <ul class="dropdown-menu">
+                <li><a target="_blank" href="RecordInterface.html">RecordInterface</a></li>
+                <li><a target="_blank" href="NodeMonitor.html">NodeMonitor</a></li>
+                <li><a target="_blank" href="MotorMonitor.html">MotorMonitor</a></li>
+                <li><a target="_blank" href="API.html">ROS2API</a></li>
+                <li><a target="_blank" href="miniDRC.html">miniDRC</a></li>
+                <li><a target="_blank" href="RobotViewer.html">RobotViewer</a></li>
+                <li><a target="_blank" href="WaveformMonitor.html">WaveformMonitor</a></li>
+            </ul>
+		</li>
+	</ul>
+
+	<div id="top">
+		<p id="connected">Connected</p>
+		<div class="strategy-box"><span class="strategy-label">Policy</span><span class="strategy-value" id="v-policy">---</span></div>
+		<div class="strategy-box"><span class="strategy-label">Battery</span><span class="strategy-value" id="v-volt">---</span></div>
+	</div>
+
+	<div id="head">
+		<h1>RL Walking Interface</h1>
+		<select id="addressSelect"></select>
+		<button type="button" id="changeAddressButton">Enter Address</button>
+	</div>
+
+	<div id="control">
+		<section id="status">
+			<b>Status</b>
+			<div id="state">---</div>
+			<div id="hint"></div>
+			<div id="fail"></div>
+			<table>
+				<tr><td>Walk</td><td id="v-walk">---</td></tr>
+				<tr><td>Joints</td><td id="v-ids">---</td></tr>
+				<tr><td>Tilt</td><td id="v-tilt">---</td></tr>
+			</table>
+		</section>
+
+		<section id="walking">
+			<b>Walking</b>
+			<table>
+				<tr><th></th><th>設定</th><th>目前</th></tr>
+				<tr><td><label for="vx">X (m/s)</label></td><td><input type="text" id="vx" value="0"></td><td class="now" id="now-vx">---</td></tr>
+				<tr><td><label for="vy">Y (m/s)</label></td><td><input type="text" id="vy" value="0"></td><td class="now" id="now-vy">---</td></tr>
+				<tr><td><label for="wz">Theta (rad/s)</label></td><td><input type="text" id="wz" value="0"></td><td class="now" id="now-wz">---</td></tr>
+			</table>
+			<br>
+			<button type="button" class="half btn-on" id="walk">Start</button>
+			<button type="button" class="half btn-off" id="halt">Stop (Space)</button>
+			<br>
+			<button type="button" data-axis="wz" data-step="0.1" data-key="KeyQ">Left Turn (Q)</button>
+			<button type="button" data-axis="vx" data-step="0.05" data-key="KeyW">Forward (W)</button>
+			<button type="button" data-axis="wz" data-step="-0.1" data-key="KeyE">Right Turn (E)</button>
+			<br>
+			<button type="button" data-axis="vy" data-step="0.05" data-key="KeyA">Left Move (A)</button>
+			<button type="button" id="zero" data-key="KeyR">Zero (R)</button>
+			<button type="button" data-axis="vy" data-step="-0.05" data-key="KeyD">Right Move (D)</button>
+			<br>
+			<button type="button" data-axis="vx" data-step="-0.05" data-key="KeyS">Backward (S)</button>
+		</section>
+
+		<section id="policy">
+			<b>Policy</b>
+			<select id="name"><option>base</option></select>
+			<br>
+			<button type="button" class="btn-on" id="on">ON</button>
+			<button type="button" class="btn-off" id="off">OFF</button>
+		</section>
+	</div>
+
+	<script>
+		var $ = function (id) { return document.getElementById(id); };
+		var ros = new ROSLIB.Ros(), url = 'ws://' + window.ROBOT_CONFIG.ip + ':9090';
+		var topic = function (name, type) { return new ROSLIB.Topic({ ros: ros, name: name, messageType: type }); };
+		var cmd = topic('/policy/cmd', 'std_msgs/String');
+		var stateTopic = topic('/policy/state', 'std_msgs/String');
+		var listTopic = topic('/policy/list', 'std_msgs/String');
+		var voltTopic = topic('/battery_voltage', 'std_msgs/Float32');
+		var st = null, tState = 0, timer = 0, shown = null, tried = false, AXES = ['vx', 'vy', 'wz'];
+		var NAMES = { MOTION: 'policy 沒開', ENTER: '移到 policy 站姿', HOLD: '等站穩、IMU 歸零', POLICY: 'policy 控制中', EXIT: '回 stand 中', LOST: '馬達沒資料' };
+
+		function send(d) { if (ros.isConnected) cmd.publish(new ROSLIB.Message({ data: JSON.stringify(d) })); }
+		function velocity() { return AXES.map(function (a) { return Number($(a).value) || 0; }); }
+		function canWalk() { return !!st && !!(st.ready || (st.ids.length && !st.stopping && (st.state === 'ENTER' || st.state === 'HOLD'))); }
+		function sendVelocity() { if (canWalk()) send({ op: 'vel', v: velocity() }); }
+		var PARTS = [['手', 1, 8], ['腰', 9, 9], ['腿', 10, 21], ['頭', 22, 23]];
+		function parts(ids) {   // [10…21] → 腿；只有一部分就列 ID
+			return PARTS.map(function (p) {
+				var mine = ids.filter(function (i) { return i >= p[1] && i <= p[2]; });
+				return !mine.length ? '' : mine.length === p[2] - p[1] + 1 ? p[0] : p[0] + '（' + mine.join(',') + '）';
+			}).filter(Boolean).join('、') || '沒有（歸 motion／傳統步態）';
+		}
+		function setAxis(a, v) {   // 不超過 policy 的範圍；policy 沒開就用 base 的
+			var L = st && st.limits || [-0.3, 0.4, 0.2, 1.1, 1.1], w = Math.max(L[3], L[4]);
+			var r = { vx: [L[0], L[1]], vy: [-L[2], L[2]], wz: [-w, w] }[a];
+			$(a).value = parseFloat(Math.min(r[1], Math.max(r[0], Number(v) || 0)).toFixed(2));
+		}
+		function zero() { AXES.forEach(function (a) { $(a).value = 0; }); }
+
+		$('on').onclick = function () { zero(); send({ op: 'on', name: $('name').value }); };
+		$('off').onclick = function () { send({ op: 'off' }); };
+		$('walk').onclick = function () { sendVelocity(); send({ op: 'walk', on: 1 }); };
+		$('halt').onclick = function () { send({ op: 'walk', on: 0 }); };
+		$('zero').onclick = function () { zero(); sendVelocity(); };
+		AXES.forEach(function (a) { $(a).onchange = function () { setAxis(a, $(a).value); sendVelocity(); }; });
+		document.querySelectorAll('[data-axis]').forEach(function (b) {
+			b.onclick = function () { var a = b.dataset.axis; setAxis(a, (Number($(a).value) || 0) + Number(b.dataset.step)); sendVelocity(); };
+		});
+		$('changeAddressButton').onclick = function () {
+			url = 'ws://' + $('addressSelect').value + ':9090';
+			st = null; zero(); $('v-volt').textContent = '---';
+			clearTimeout(timer);
+			if (ros.socket && ros.socket.readyState !== WebSocket.CLOSED) ros.close();   // 關完由下面的 close 重連
+			else ros.connect(url);
+			render();
+		};
+		document.addEventListener('keydown', function (e) {
+			if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) $('halt').click(); return; }
+			var b = document.querySelector('[data-key="' + e.code + '"]');   // 跟 Walking 頁一樣的 W A S D Q E R；用 code，中文輸入法也能按
+			if (!b || e.ctrlKey || e.altKey || e.metaKey || e.target.tagName === 'SELECT') return;
+			e.preventDefault();
+			if (!e.repeat) b.click();   // 按一下加一次，按住不會一直加
+		});
+		document.addEventListener('keyup', function (e) { if (e.code === 'Space') e.preventDefault(); });   // 不要按到有焦點的按鈕
+
+		function render() {
+			var on = ros.isConnected && navigator.onLine;
+			$('connected').style.visibility = on ? 'visible' : 'hidden';
+			if (on !== shown && (on || tried)) {   // 跟其他頁一樣：連上彩色、斷線紅色，還沒連過是灰色
+				shown = on;
+				document.body.style.backgroundImage = 'url(./picture/' + (on ? 'Background' : 'red_filter_image') + '.jpg)';
+			}
+			var live = ros.isConnected && st && performance.now() - tState < 1500;
+			$('on').disabled = !live || (st.ids.length > 0 && (!st.ready || st.policy === $('name').value));
+			$('off').disabled = !live || (!st.ids.length && !st.next);
+			$('walk').disabled = !live || !canWalk();
+			$('state').style.color = !ros.isConnected ? 'white' : !live || st.state === 'LOST' ? '#ff8a80' : st.state === 'MOTION' ? 'white' : '#00D600';
+			if (!live) {
+				$('state').textContent = ros.isConnected ? 'policy_node 沒有回應' : '---';
+				$('hint').textContent = '';
+				$('fail').textContent = '';
+				['v-policy', 'v-volt', 'v-ids', 'v-walk', 'v-tilt', 'now-vx', 'now-vy', 'now-wz'].forEach(function (k) { $(k).textContent = '---'; });
+				return;
+			}
+			$('state').textContent = NAMES[st.state] || st.state;
+			$('hint').textContent = st.next ? '接著開 ' + st.next : st.ready ? (st.limits && !st.limits.some(Boolean) ? '可以按 Start 做動作' : '可以走') : st.stopping ? '等站穩後退場' : '';
+			$('fail').textContent = st.fail;
+			$('v-policy').textContent = st.policy || '---';
+			$('v-ids').textContent = parts(st.ids);
+			$('v-walk').textContent = st.walk ? '走' : st.stable ? '停，站穩' : st.ids.length ? '停，還沒站穩' : '---';
+			AXES.forEach(function (a, i) { $('now-' + a).textContent = st.vel[i].toFixed(2); });
+			$('v-tilt').textContent = st.state === 'POLICY' ? st.tilt.toFixed(1) + '°' : '---';
+		}
+
+		stateTopic.subscribe(function (m) { st = JSON.parse(m.data); tState = performance.now(); render(); });
+		voltTopic.subscribe(function (m) { $('v-volt').textContent = m.data.toFixed(1) + ' V'; });
+		listTopic.subscribe(function (m) {
+			var old = $('name').value;
+			$('name').innerHTML = '';
+			JSON.parse(m.data).forEach(function (n) { $('name').add(new Option(n, n, false, n === old)); });
+		});
+		ros.on('connection', function () { render(); setTimeout(function () { send({ op: 'list' }); }, 500); });
+		ros.on('error', function () { tried = true; render(); });
+		ros.on('close', function () { tried = true; render(); clearTimeout(timer); timer = setTimeout(function () { ros.connect(url); }, 2000); });
+		new Image().src = './picture/red_filter_image.jpg';   // 先載好，斷線時才拿得到
+		ros.connect(url);
+		setInterval(render, 500);
+	</script>
+</body>
+</html>
