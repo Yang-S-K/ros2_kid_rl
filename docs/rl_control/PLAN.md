@@ -18,9 +18,10 @@
 - **12-28 「策略沒訊號就自動停」不做**：`wl` 有邊走邊 `time.sleep(14)` 的寫法，分不出是在等還是卡住，會誤停。改寫進規範，現場用搖桿 × 停。
 - **12-28 IMU pitch／roll 正負號**改讀每台的 `~/kid_robot.ini`（小白 1、小黑 -1），`switch.py` 兩台可以同一份。**下次傳小黑前要先建這個檔。**
 - 給大家的規範：`~/ros2_kid_rl/src/rl_control/RULES.md`（維護人 楊舒凱），做 policy 的說明 `POLICY_GUIDE.md`。
-- **還沒做的**：小白修好後重走一次、小黑跑新版這包（先建 `~/kid_robot.ini` -1）→ 合併回 `ros2_kid`（等使用者說）→ 開機自動固定 CPU 最高速（可有可無）。手抬著走路停下後，s2WSF 模擬有 5.5% 超過 12 秒站不穩，WSF2 只有 1/432（`logs/mujoco/20261228_exit_hold/`）。
+- **還沒做的**：小白修好後跑 08 → 合併回 `ros2_kid`（等使用者說）→ 開機自動固定 CPU 最高速（可有可無）。手抬著走路停下後，s2WSF 模擬有 5.5% 超過 12 秒站不穩，WSF2 只有 1/432（`logs/mujoco/20261228_exit_hold/`）。
 - log 照 `kid_rl/docs/LOG_RULES.md`：電腦的放 `~/rl_control_logs/`、實機放 `real_logs/`（用 `tools/pull_robot.py` 拉、對 md5 才刪）、模擬放 `logs/mujoco/`。
 - **12-29 整包放個人 GitHub（使用者同意）**：**公開** repo `Yang-S-K/ros2_kid_rl`（使用者定）；之後整合進 kid／adult 時才放共用帳號。用 `tools/publish_repo.py check｜commit "說明"｜push`，產生的資料夾是 `~/isaac_projects/ros2_kid_rl_repo`（不要直接改），首頁 README 的原稿是 `GITHUB_README.md`。不傳：安裝檔、WiFi 掃描檔、`git_sync.sh`、`snap/`（有人的照片）、舊 commit 紀錄；`hotspot_setup.rst` 的熱點密碼和同學的 email 匯出時換掉。匯出的那份在這台從頭編譯過、`base` 載得進。
+- **12-29 `REAL_TEST_09.md` 小黑過**：更新到最新這包，停下 9 次都沒重踏（同一段紀錄用舊規則重算 7 次會踏 3 次）、`rl_test` 兩種都完成、迴圈 99% 13.0 ms。小黑現在是最新版；剩小白鎖好後跑 08。
 - 標記：【定】已決定、【建議】還沒確認、【待定】需要決定
 
 ## 0. 先看這裡（一頁摘要）

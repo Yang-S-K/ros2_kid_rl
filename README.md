@@ -11,7 +11,7 @@
 | 只是要操作機器人 | 這頁的 1、2 節 |
 | 寫比賽策略，想用 RL 走路 | 這頁的 1～3 節 → [RULES.md](src/rl_control/RULES.md) → 範例 [rl_test.py](src/strategy/strategy/rl_test/rl_test.py) |
 | 訓練了自己的模型，想放進來用 | 上面那些 → [POLICY_GUIDE.md](src/rl_control/POLICY_GUIDE.md) → [範例資料夾](src/strategy/strategy/strategy_example/Parameter/policy) |
-| 維護這套架構 | 全部 → [PLAN.md](docs/rl_control/PLAN.md) → 最新的實機測試 [REAL_TEST_08.md](docs/rl_control/REAL_TEST_08.md) |
+| 維護這套架構 | 全部 → [PLAN.md](docs/rl_control/PLAN.md) → 最新的實機測試 [REAL_TEST_09.md](docs/rl_control/REAL_TEST_09.md) |
 
 **所有人都要知道：**
 
@@ -176,9 +176,9 @@ source install/setup.bash && ros2 run rl_control check_policy base
 
 | | 狀態 |
 |---|---|
-| 小黑 | 12-28 全部測過（[REAL_TEST_06](docs/rl_control/REAL_TEST_06.md)），用的是較早的版本，還沒更新到這一版 |
-| 小白 | 12-28 測過（[REAL_TEST_07](docs/rl_control/REAL_TEST_07.md)） |
-| 停下後不再一直重踏 | 12-29 改好，**只在模擬測過，還沒上機**（[REAL_TEST_08](docs/rl_control/REAL_TEST_08.md)） |
+| 小黑 | 12-29 測過最新版（[REAL_TEST_09](docs/rl_control/REAL_TEST_09.md)） |
+| 小白 | 12-28 測過前一版（[REAL_TEST_07](docs/rl_control/REAL_TEST_07.md)），還沒更新到最新版（[REAL_TEST_08](docs/rl_control/REAL_TEST_08.md)） |
+| 停下後不再一直重踏 | 12-29 改好，小黑停下 9 次都沒有重踏 |
 
 已知問題：
 
