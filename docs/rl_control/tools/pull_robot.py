@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""把機器人上「整合測試」的紀錄拉回 real_logs/，對過 md5 才刪機器人上的（12-27 使用者的 log 規則）。
+"""把機器人上「整合測試」的紀錄拉回 real_logs/，全部對過 md5 之後才刪機器人上的（12-27 使用者的 log 規則）。
 
     python3 ~/isaac_projects/rl_control/tools/pull_robot.py 192.168.1.59 t06_kuro            拉＋對 md5，列出可以刪的（不刪）
-    python3 ~/isaac_projects/rl_control/tools/pull_robot.py 192.168.1.59 t06_kuro --delete   同上，再把一樣的刪掉
+    python3 ~/isaac_projects/rl_control/tools/pull_robot.py 192.168.1.59 t06_kuro --delete   同上，再刪掉，刪完列清單
 
+**有任何一個檔對不上，就全部不刪**（~/docs/三台電腦規則.md 第 3 節第 4 項）。
 只碰機器人的 ~/rl_test<兩位數>/ 和 ~/rl_control_logs/，其他一律不碰、不列。
 rl_testNN 放到 real_logs/tNN_<機器人>/，rl_control_logs 放到 real_logs/<參數>/records/。這台已經有一樣的檔就不重拉。
-policy_node 還在跑時不做（檔案還在寫）。刪的那一刻在機器人上再對一次 md5，不一樣就不刪。
+policy_node 還在跑時不做（檔案還在寫）。刪之前在機器人上全部再對一次 md5，有一個變了就全部不刪。
 """
 import hashlib
 import re
@@ -53,17 +54,32 @@ def main():
             have.add(h)
             print("  拉", p, "→", q.relative_to(REAL))
         else:
-            print("  ⚠️ md5 不一樣，這個不刪：", p)
-    ok = [(h, p) for h, p in rem if h in have]
+            print("  md5 不一樣：", p)
+    bad = [p for h, p in rem if h not in have]
+    if bad:
+        print(f"有 {len(bad)} 個對不上，全部不刪：")
+        print("\n".join("  " + p for p in bad))
+        sys.exit(1)
+    if not rem:
+        return
     if "--delete" not in sys.argv:
-        print(f"可以刪 {len(ok)} 個：")
-        for _, p in ok:
-            print("  ", p)
+        print(f"{len(rem)} 個全部對得上，可以刪：")
+        print("\n".join("  " + p for _, p in rem))
         print("看過沒問題，同一行加 --delete 再跑一次")
         return
-    sh = "cd ~; n=0\n" + "\n".join(f"echo {shlex.quote(h + '  ' + p)} | md5sum -c --status && rm -- {shlex.quote(p)} && n=$((n+1))" for h, p in ok)
-    sh += "\nrmdir rl_test[0-9][0-9]/* rl_test[0-9][0-9] 2>/dev/null; echo 刪了 $n 個"
-    print(subprocess.run([*SSH, host, "bash -s"], input=sh, capture_output=True, text=True).stdout.strip(), f"／{len(ok)}")
+    names = " ".join(shlex.quote(p) for _, p in rem)
+    sums = shlex.quote("".join(f"{h}  {p}\n" for h, p in rem))
+    sh = (f"cd ~ || exit 1\npgrep -f '[p]olicy_node' >/dev/null && exit 4\nprintf %s {sums} | md5sum -c --quiet || exit 3\nrm -- {names} || exit 5\n"
+          "rmdir rl_test[0-9][0-9]/* rl_test[0-9][0-9] 2>/dev/null\nexit 0\n")
+    r = subprocess.run([*SSH, host, "bash -s"], input=sh, capture_output=True, text=True)
+    if r.returncode == 4:
+        sys.exit("policy_node 開起來了，全部不刪。先 Ctrl-C 關掉再跑一次")
+    if r.returncode == 3:
+        sys.exit(f"刪之前再對一次，有檔案變了，全部不刪：\n{r.stdout}{r.stderr}")
+    if r.returncode:
+        sys.exit(f"刪除中途失敗（結束碼 {r.returncode}），再跑一次看剩下哪些：\n{r.stdout}{r.stderr}")
+    print(f"刪了機器人上 {len(rem)} 個（這台都有一樣的檔）：")
+    print("\n".join("  " + p for _, p in rem))
 
 
 if __name__ == "__main__":

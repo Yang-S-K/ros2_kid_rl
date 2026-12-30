@@ -22,6 +22,7 @@
 - log 照 `kid_rl/docs/LOG_RULES.md`：電腦的放 `~/rl_control_logs/`、實機放 `real_logs/`（用 `tools/pull_robot.py` 拉、對 md5 才刪）、模擬放 `logs/mujoco/`。
 - **12-29 整包放個人 GitHub（使用者同意）**：**公開** repo `Yang-S-K/ros2_kid_rl`（使用者定）；之後整合進 kid／adult 時才放共用帳號。用 `tools/publish_repo.py check｜commit "說明"｜push`，產生的資料夾是 `~/isaac_projects/ros2_kid_rl_repo`（不要直接改），首頁 README 的原稿是 `GITHUB_README.md`。不傳：安裝檔、WiFi 掃描檔、`git_sync.sh`、`snap/`（有人的照片）、舊 commit 紀錄；`hotspot_setup.rst` 的熱點密碼和同學的 email 匯出時換掉。匯出的那份在這台從頭編譯過、`base` 載得進。
 - **12-29 `REAL_TEST_09.md` 小黑過**：更新到最新這包，停下 9 次都沒重踏（同一段紀錄用舊規則重算 7 次會踏 3 次）、`rl_test` 兩種都完成、迴圈 99% 13.0 ms。小黑現在是最新版；剩小白鎖好後跑 08。
+- **12-30 換到新電腦 LAB（Ubuntu 24.04、Jazzy、Python 3.12）**：檢查結果在 `~/machine_migration/檢查回報/RL整合.md`。使用者同意後改了三個檔：`tools/pull_robot.py`（有任何一個檔對不上就全部不刪，用假 ssh 測過 5 種情況）、`test/sim_motors.py` 和 `test/sim_system.py`（不再寫死 Humble／Python 3.10）。套件裝好後（`dynamixel_sdk` 4.1.0、`websockets` 10.4）在 LAB 編譯、測試：核心和流程 82 項、`test_node`、`test_system` 都過；MuJoCo 整套 `rl_test`、`mix`、`soak`（只跑 0.8 分鐘、3 輪）各 1 次，都過、沒倒。**50 分鐘的長時間版還沒在 LAB 跑過**。測試程式另外改了兩處：`sim_motors.py` 要找得到系統的 pyserial；`test_node.py` 的 `test_policy_with_head` 先等 0.1 秒（警告每秒只印一次，Jazzy 上先後順序不同）。
 - 標記：【定】已決定、【建議】還沒確認、【待定】需要決定
 
 ## 0. 先看這裡（一頁摘要）

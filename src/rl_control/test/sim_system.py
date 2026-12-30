@@ -14,6 +14,7 @@ import time
 
 os.environ.setdefault("TEST_DOMAIN", str(100 + int(sys.argv[2]) % 60))
 import test_system as T  # noqa: E402
+from ament_index_python.packages import get_package_prefix  # noqa: E402
 from strategy.API import API  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -168,7 +169,7 @@ class Run:
         s, end = self.s, time.monotonic() + 60 * float(os.environ.get("SOAK_MIN", "50"))
         env = {k: v for k, v in os.environ.items() if k != "PYTHONNOUSERSITE"}
         port = str(9100 + self.r["seed"])
-        for c in (["/opt/ros/humble/lib/rosbridge_server/rosbridge_websocket", "--ros-args", "-p", f"port:={port}", "-p", "address:=127.0.0.1"],
+        for c in ([get_package_prefix("rosbridge_server") + "/lib/rosbridge_server/rosbridge_websocket", "--ros-args", "-p", f"port:={port}", "-p", "address:=127.0.0.1"],
                   [os.path.join(HERE, "web_client.py"), port]):
             s.procs.append(subprocess.Popen(["/usr/bin/python3", *c], stdout=open(self.out + "/web.log", "a"), stderr=subprocess.STDOUT, env=env))
         self.api()

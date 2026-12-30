@@ -303,6 +303,7 @@ def test_policy_with_head(tmp_path, monkeypatch):
         assert bed.wait(lambda: bed.state["ready"], 12), (bed.state, bed.log())
         assert bed.state["ids"] == list(range(1, 24)) and bed.motors()[23][0] == 2100
         bed.p["/Head_Topic"].publish(HeadPackage(id=2, position=1800, speed=50))
+        time.sleep(0.1)                                    # 警告每秒只印一次，兩個一起送的話先處理哪個不一定（Humble、Jazzy 不同）
         bed.joints({22: 1500, 9: 1500}, 50)
         time.sleep(0.4)
         m = bed.motors()

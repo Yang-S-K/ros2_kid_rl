@@ -84,7 +84,7 @@
 
 ## 怎麼重跑
 
-`test_node`、`test_system`、`sim_system` 都要先 source 編譯好的工作區；`sim_system` 只能在有 `kid_v2` 的電腦上跑。這台電腦的使用者套件是 numpy 2，跟系統的 cv2 不合，跑 `test_system`／`sim_system` 要設 `PYTHONNOUSERSITE=1`，再把 `dynamixel_sdk`、`serial` 加進 `PYTHONPATH`。
+`test_node`、`test_system`、`sim_system` 都要先 source 編譯好的工作區；`sim_system` 只能在有 `kid_v2` 的電腦上跑。LAB（12-30 起）沒有下面這個問題，套件也裝好了，source 完可以直接跑；`soak` 不設 `SOAK_MIN` 會跑 50 分鐘。3060 的使用者套件是 numpy 2，跟系統的 cv2 不合，跑 `test_system`／`sim_system` 要設 `PYTHONNOUSERSITE=1`，再把 `dynamixel_sdk`、`serial` 加進 `PYTHONPATH`。
 
 ## 上機前要注意
 

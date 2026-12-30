@@ -25,7 +25,7 @@
 ```bash
 mkdir -p ~/rl_control_logs/robot; rsync -rci -n --exclude __pycache__ ~/ros2_kid_rl/src/rl_control/ iclab@192.168.1.58:ros2_kid_rl/src/rl_control/ 2>&1 | tee ~/rl_control_logs/robot/kid_58_rl08_check.log
 ```
-只應該有兩個檔：`deploy_v3_core.py` 和 `RULES.md`（只填了維護人）。**有別的檔就先停，貼給 Claude 看。**
+只應該有五個檔：`deploy_v3_core.py`、`RULES.md`（只填了維護人）、`test/sim_motors.py`、`test/sim_system.py`、`test/test_node.py`（12-30 換電腦改的測試程式，機器人上不會用到）。**有別的檔就先停，貼給 Claude 看。**
 
 **0-2【實驗室電腦】傳過去**
 ```bash

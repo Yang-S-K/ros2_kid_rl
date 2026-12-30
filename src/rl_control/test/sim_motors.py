@@ -6,6 +6,7 @@
 有模擬：BAM 腿馬達、零點誤差、IMU 延遲、Profile Velocity（等速）、手腰頭照馬達目標動。沒有模擬：扭力關掉後軟掉、馬達讀寫花的時間。
 stdin 命令：fake_motors.py 的 get／log／clearlog，加上 pose（真實位置和傾角）、reset（扶起來站回 stand）、push 牛頓 角度（推軀幹 0.1 秒）、quit（存 sim.npz）
 """
+import glob
 import json
 import os
 import pty
@@ -16,7 +17,11 @@ import tty
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
-sys.path.append(os.path.expanduser("~/.local/lib/python3.10/site-packages"))       # dynamixel_sdk（純 Python）；放最後面，不蓋掉這個環境的套件
+# dynamixel_sdk（純 Python）：pip --user 或 ROS 的 apt 套件都找得到；放最後面，不蓋掉這個環境的套件
+for d in glob.glob(os.path.expanduser("~/.local/lib/python3*/site-packages")) + glob.glob("/opt/ros/*/lib/python3*/site-packages"):
+    if os.path.isdir(d + "/dynamixel_sdk"):
+        sys.path.append(d)
+sys.path.append("/usr/lib/python3/dist-packages")            # dynamixel_sdk 要用的 pyserial（apt 裝在系統 Python）
 
 import numpy as np  # noqa: E402
 
